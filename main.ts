@@ -70,6 +70,15 @@ export default class VimImSwitcher extends Plugin {
 		this.registerEvent(
 			this.app.workspace.on("file-open", this.registerWorkspaceEvent),
 		);
+		// Handle view mode switches (e.g. Reading view -> Live Preview/Source)
+		this.registerEvent(
+			this.app.workspace.on("layout-change", this.registerWorkspaceEvent),
+		);
+
+		// Bind the active editor on startup or plugin enable/reload once layout is ready
+		this.app.workspace.onLayoutReady(() => {
+			void this.registerWorkspaceEvent();
+		});
 
 		// Listen for vim-mode-changed events from any plugin (e.g. non-MarkdownView editors).
 		// This allows third-party plugins with standalone CodeMirror vim editors to
